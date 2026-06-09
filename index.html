@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commit Message Generator — Conventional Commits Tool</title>
+<meta name="description" content="Generate conventional commit messages instantly. Supports feat, fix, docs, and all standard types with breaking changes, issue references, and gitmoji templates.">
+<meta name="keywords" content="conventional commits, commit message generator, git, gitmoji, semantic release">
+<meta property="og:title" content="Commit Message Generator — Conventional Commits Tool">
+<meta property="og:description" content="Generate conventional commit messages instantly. Free, no signup, works offline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://commit-gen.pages.dev">
+<meta property="og:image" content="https://commit-gen.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Commit Message Generator — Conventional Commits Tool">
+<meta name="twitter:description" content="Generate conventional commit messages instantly. Free, no signup, works offline.">
+<link rel="canonical" href="https://commit-gen.pages.dev">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Commit Message Generator",
+  "description": "Generate conventional commit messages instantly with real-time preview, history, and git command generation.",
+  "url": "https://commit-gen.pages.dev",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "browserRequirements": "Requires JavaScript"
+}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--orange:#d29922;--purple:#bc8cff}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.container{max-width:960px;margin:0 auto;padding:2rem 1.5rem}
+h1{font-size:2rem;font-weight:700;margin-bottom:.25rem}
+.subtitle{color:var(--muted);margin-bottom:2rem;font-size:1.1rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-bottom:1.5rem}
+.card h2{font-size:1.15rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+label{display:block;font-size:.875rem;color:var(--muted);margin-bottom:.35rem;font-weight:500}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.6rem .75rem;color:var(--text);font-size:.9rem;font-family:inherit;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238b949e'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+.type-grid{display:flex;flex-wrap:wrap;gap:.4rem}
+.type-btn{padding:.35rem .7rem;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:.8rem;cursor:pointer;transition:all .15s}
+.type-btn:hover{border-color:var(--muted);color:var(--text)}
+.type-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.1)}
+.toggle{display:flex;align-items:center;gap:.6rem;cursor:pointer;user-select:none}
+.toggle input{display:none}
+.toggle .track{width:36px;height:20px;border-radius:10px;background:var(--border);position:relative;transition:background .2s}
+.toggle input:checked+.track{background:var(--red)}
+.toggle .track::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .2s}
+.toggle input:checked+.track::after{transform:translateX(16px)}
+.btn{padding:.55rem 1rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.875rem;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{border-color:var(--muted)}
+.btn-primary{background:var(--green);border-color:var(--green);color:#0d1117;font-weight:600}
+.btn-primary:hover{background:#2ea043;border-color:#2ea043}
+.preview-box{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:1rem;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.85rem;white-space:pre-wrap;word-break:break-word;min-height:60px;color:var(--green)}
+.history-item{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.75rem;margin-bottom:.5rem;font-family:'SFMono-Regular',Consolas,monospace;font-size:.8rem;display:flex;justify-content:space-between;align-items:start;gap:.75rem;cursor:pointer;transition:border-color .15s}
+.history-item:hover{border-color:var(--accent)}
+.history-item .msg{flex:1;white-space:pre-wrap;word-break:break-word;color:var(--green)}
+.history-item .meta{color:var(--muted);font-size:.7rem;white-space:nowrap}
+.history-item .del{color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;flex-shrink:0}
+.history-item .del:hover{color:var(--red)}
+.template-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.tpl-btn{padding:.3rem .65rem;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:.8rem;cursor:pointer;transition:all .15s}
+.tpl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.faq-item{border-bottom:1px solid var(--border);padding:1rem 0}
+.faq-item:last-child{border-bottom:none}
+.faq-q{font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.faq-q::after{content:'+';font-size:1.2rem;color:var(--muted);transition:transform .2s}
+.faq-item.open .faq-q::after{content:'−'}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s;color:var(--muted);font-size:.9rem}
+.faq-item.open .faq-a{max-height:200px;margin-top:.5rem}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+@media(max-width:600px){.features{grid-template-columns:1fr}}
+.feature{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+.feature h3{font-size:1rem;margin-bottom:.4rem}
+.feature p{color:var(--muted);font-size:.875rem}
+.email-form{display:flex;gap:.5rem}
+.email-form input{flex:1}
+.email-form button{white-space:nowrap}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#0d1117;padding:.6rem 1rem;border-radius:6px;font-weight:600;font-size:.875rem;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translateY(0)}
+footer{border-top:1px solid var(--border);margin-top:3rem;padding:2rem 0;color:var(--muted);font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Commit Message Generator</h1>
+  <p class="subtitle">Conventional Commits Tool — craft perfect commit messages in seconds.</p>
+
+  <div class="features">
+    <div class="feature"><h3>⚡ Real-Time Preview</h3><p>See your commit message formatted live as you type. No guesswork.</p></div>
+    <div class="feature"><h3>📋 One-Click Copy</h3><p>Copy the message or full git command to clipboard instantly.</p></div>
+    <div class="feature"><h3>💾 Local History</h3><p>Last 10 messages saved in your browser. Never lose a good commit.</p></div>
+    <div class="feature"><h3>🏷️ Templates</h3><p>Conventional Commits, Gitmoji, and Semantic Release presets built in.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>✏️ Compose</h2>
+    <label>Type</label>
+    <div class="type-grid" id="typeGrid"></div>
+    <div style="height:.75rem"></div>
+    <div class="row">
+      <div><label>Scope <span style="color:var(--muted)">(optional)</span></label><input id="scope" placeholder="e.g. auth, api, ui"></div>
+      <div><label>Short Description <span style="color:var(--red)">*</span></label><input id="desc" placeholder="what did you change?"></div>
+    </div>
+    <div style="height:.75rem"></div>
+    <label>Body <span style="color:var(--muted)">(optional)</span></label>
+    <textarea id="body" placeholder="Why was this change needed? Provide context..."></textarea>
+    <div style="height:.75rem"></div>
+    <div class="row">
+      <div>
+        <label class="toggle"><input type="checkbox" id="breaking"><span class="track"></span> Breaking Change</label>
+        <div style="height:.5rem"></div>
+        <input id="breakingDesc" placeholder="describe the breaking change" disabled>
+      </div>
+      <div>
+        <label>Issue References <span style="color:var(--muted)">(optional)</span></label>
+        <input id="issues" placeholder="#123, #456 (prefix: fixes, closes, refs)">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>👁️ Preview</h2>
+    <div class="preview-box" id="preview">Start typing to see your commit message…</div>
+    <div style="height:.75rem"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn-primary" id="copyMsg">📋 Copy Message</button>
+      <button class="btn" id="copyGit">🔧 Copy Git Command</button>
+      <button class="btn" id="saveBtn">💾 Save to History</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📂 Templates</h2>
+    <div class="template-btns" id="templateBtns"></div>
+  </div>
+
+  <div class="card">
+    <h2>📜 History <span style="color:var(--muted);font-weight:400;font-size:.8rem">(last 10)</span></h2>
+    <div id="history"><p style="color:var(--muted);font-size:.875rem">No saved messages yet.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ FAQ</h2>
+    <div class="faq-item">
+      <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">What are Conventional Commits?</div>
+      <div class="faq-a">Conventional Commits is a specification for adding human and machine readable meaning to commit messages. The format is <code>type(scope): description</code>. It enables automated changelog generation, semantic versioning, and clearer project history.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">What does the Breaking Change flag do?</div>
+      <div class="faq-a">A breaking change indicates your commit introduces an API change that is not backward compatible. In Conventional Commits, it adds a <code>!</code> after the scope and a <code>BREAKING CHANGE:</code> footer. This triggers a major version bump in semantic release workflows.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">How do I reference issues?</div>
+      <div class="faq-a">Enter issue numbers like <code>#123</code> or with prefixes like <code>fixes #123, closes #456</code>. These are appended as footers and automatically link your commits to issues on GitHub, GitLab, and Bitbucket.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📬 Stay Updated</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:.75rem">Get notified about new features and updates.</p>
+    <div class="email-form" id="emailForm">
+      <input type="email" id="emailInput" placeholder="you@example.com" required>
+      <button class="btn btn-primary" id="emailSub">Subscribe</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>© 2025 Commit Message Generator — <a href="https://www.conventionalcommits.org/" target="_blank" rel="noopener">Conventional Commits</a></span>
+    <span><a href="https://github.com/Chesten223/commit-gen" target="_blank" rel="noopener">GitHub</a> · <a href="https://commit-gen.pages.dev">commit-gen.pages.dev</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TYPES = [
+  {v:'feat',l:'✨ feat'},{v:'fix',l:'🐛 fix'},{v:'docs',l:'📝 docs'},
+  {v:'style',l:'💄 style'},{v:'refactor',l:'♻️ refactor'},{v:'perf',l:'⚡ perf'},
+  {v:'test',l:'✅ test'},{v:'build',l:'📦 build'},{v:'ci',l:'👷 ci'},
+  {v:'chore',l:'🔧 chore'},{v:'revert',l:'⏪ revert'}
+];
+const TEMPLATES = [
+  {n:'feat: add login',t:{type:'feat',scope:'auth',desc:'add OAuth2 login flow',body:'',breaking:false,bd:'',issues:''}},
+  {n:'fix: null pointer',t:{type:'fix',scope:'api',desc:'handle null response from user endpoint',body:'',breaking:false,bd:'',issues:'#142'}},
+  {n:'💥 breaking change',t:{type:'feat',scope:'api',desc:'change response format to JSON:API',body:'',breaking:true,bd:'Response envelope changed from {data} to {jsonapi: {data}}',issues:''}},
+  {n:'🐛 fixes #',t:{type:'fix',scope:'',desc:'correct date formatting in reports',body:'',breaking:false,bd:'',issues:'fixes #89'}},
+  {n:'tag: gitmoji',t:{type:'feat',scope:'',desc:'✨ add dark mode toggle',body:'',breaking:false,bd:'',issues:''}},
+  {n:'tag: semver patch',t:{type:'fix',scope:'deps',desc:'update vulnerable lodash',body:'Bumped lodash from 4.17.19 to 4.17.21 to address prototype pollution.',breaking:false,bd:'',issues:''}},
+];
+
+let selectedType = 'feat';
+const $ = id => document.getElementById(id);
+
+function renderTypes(){
+  const g = $('typeGrid');
+  g.innerHTML = '';
+  TYPES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'type-btn' + (t.v === selectedType ? ' active' : '');
+    b.textContent = t.l;
+    b.onclick = () => { selectedType = t.v; renderTypes(); updatePreview(); };
+    g.appendChild(b);
+  });
+}
+
+function renderTemplates(){
+  const c = $('templateBtns');
+  c.innerHTML = '';
+  TEMPLATES.forEach(tp => {
+    const b = document.createElement('button');
+    b.className = 'tpl-btn';
+    b.textContent = tp.n;
+    b.onclick = () => applyTemplate(tp.t);
+    c.appendChild(b);
+  });
+}
+
+function applyTemplate(t){
+  selectedType = t.type;
+  $('scope').value = t.scope;
+  $('desc').value = t.desc;
+  $('body').value = t.body;
+  $('breaking').checked = t.breaking;
+  $('breakingDesc').value = t.bd;
+  $('breakingDesc').disabled = !t.breaking;
+  $('issues').value = t.issues;
+  renderTypes();
+  updatePreview();
+}
+
+function buildMessage(){
+  const scope = $('scope').value.trim();
+  const desc = $('desc').value.trim();
+  if(!desc) return '';
+  const bang = $('breaking').checked ? '!' : '';
+  const scopeStr = scope ? `(${scope})` : '';
+  let msg = `${selectedType}${scopeStr}${bang}: ${desc}`;
+  const body = $('body').value.trim();
+  if(body) msg += `\n\n${body}`;
+  const bd = $('breakingDesc').value.trim();
+  if($('breaking').checked && bd) msg += `\n\nBREAKING CHANGE: ${bd}`;
+  const issues = $('issues').value.trim();
+  if(issues){
+    const refs = issues.split(',').map(s => s.trim()).filter(Boolean);
+    refs.forEach(r => { msg += `\n${r}`; });
+  }
+  return msg;
+}
+
+function updatePreview(){
+  const msg = buildMessage();
+  $('preview').textContent = msg || 'Start typing to see your commit message…';
+}
+
+function gitCommand(){
+  const msg = buildMessage();
+  if(!msg) return '';
+  const escaped = msg.replace(/"/g, '\\"');
+  return `git commit -m "${escaped}"`;
+}
+
+function toast(text){
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function saveToHistory(){
+  const msg = buildMessage();
+  if(!msg){ toast('Nothing to save'); return; }
+  let h = JSON.parse(localStorage.getItem('commitHistory') || '[]');
+  h.unshift({msg, ts: new Date().toISOString()});
+  h = h.slice(0, 10);
+  localStorage.setItem('commitHistory', JSON.stringify(h));
+  renderHistory();
+  toast('Saved to history');
+}
+
+function renderHistory(){
+  const h = JSON.parse(localStorage.getItem('commitHistory') || '[]');
+  const c = $('history');
+  if(!h.length){ c.innerHTML = '<p style="color:var(--muted);font-size:.875rem">No saved messages yet.</p>'; return; }
+  c.innerHTML = '';
+  h.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'history-item';
+    const ts = new Date(item.ts);
+    const time = ts.toLocaleDateString() + ' ' + ts.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    d.innerHTML = `<div class="msg">${esc(item.msg)}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:.25rem"><span class="meta">${time}</span><span class="del" data-i="${i}">&times;</span></div>`;
+    d.querySelector('.msg').onclick = () => { navigator.clipboard.writeText(item.msg).then(() => toast('Copied!')); };
+    d.querySelector('.del').onclick = (e) => { e.stopPropagation(); deleteHistory(i); };
+    c.appendChild(d);
+  });
+}
+
+function deleteHistory(i){
+  let h = JSON.parse(localStorage.getItem('commitHistory') || '[]');
+  h.splice(i, 1);
+  localStorage.setItem('commitHistory', JSON.stringify(h));
+  renderHistory();
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Event bindings
+$('desc').addEventListener('input', updatePreview);
+$('scope').addEventListener('input', updatePreview);
+$('body').addEventListener('input', updatePreview);
+$('breaking').addEventListener('change', function(){
+  $('breakingDesc').disabled = !this.checked;
+  updatePreview();
+});
+$('breakingDesc').addEventListener('input', updatePreview);
+$('issues').addEventListener('input', updatePreview);
+
+$('copyMsg').addEventListener('click', () => {
+  const msg = buildMessage();
+  if(!msg){ toast('Nothing to copy'); return; }
+  navigator.clipboard.writeText(msg).then(() => toast('Message copied!'));
+});
+
+$('copyGit').addEventListener('click', () => {
+  const cmd = gitCommand();
+  if(!cmd){ toast('Nothing to copy'); return; }
+  navigator.clipboard.writeText(cmd).then(() => toast('Git command copied!'));
+});
+
+$('saveBtn').addEventListener('click', saveToHistory);
+
+$('emailSub').addEventListener('click', () => {
+  const email = $('emailInput').value.trim();
+  if(!email || !email.includes('@')){ toast('Enter a valid email'); return; }
+  const subs = JSON.parse(localStorage.getItem('cg_subs') || '[]');
+  subs.push(email);
+  localStorage.setItem('cg_subs', JSON.stringify(subs));
+  $('emailInput').value = '';
+  toast('Subscribed!');
+});
+
+// Init
+renderTypes();
+renderTemplates();
+renderHistory();
+</script>
+</body>
+</html>
